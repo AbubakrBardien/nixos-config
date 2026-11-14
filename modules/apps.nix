@@ -31,12 +31,12 @@ in
 		pkgs.qbittorrent   # BitTorrent Client
 		pkgs.zathura       # PDF Viewer
 	    pkgs.obsidian      # Note Taking App
-        pkgs.brave         # Browser
         pkgs.ghostty       # Terminal
         pkgs.gimp          # Image Editor
         pkgs.gthumb        # Image Viewer
         pkgs.mpv           # Video Player
         pkgs.nemo          # File Manager
+        pkgs.${globals.browser} # Browser
     	pkgs.onlyoffice-desktopeditors # Office Suite
 
 		/*nixfmt:enable*/
@@ -47,5 +47,5 @@ in
         pkgs.hypridle # Is launched in Hyprland dotfiles
     ];
 
-    environment.sessionVariables.BROWSER = "brave";
+    environment.sessionVariables.BROWSER = "${globals.browser}";
 }

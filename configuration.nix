@@ -8,6 +8,7 @@
         ./modules/audio.nix
         ./modules/background-services.nix
         ./modules/boot.nix
+        ./modules/browser-extensions.nix
         ./modules/cli-tools.nix
         ./modules/dev-tools.nix
         ./modules/env-xdg.nix

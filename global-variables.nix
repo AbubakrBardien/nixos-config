@@ -12,4 +12,6 @@ in
     inherit xdg;
 
     scripts = "${xdg.dataHome}/custom_scripts";
+
+	browser = "brave";
 }
