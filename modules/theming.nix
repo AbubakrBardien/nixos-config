@@ -61,6 +61,7 @@
 
         sessionVariables = {
             GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas";
+            GDK_WAYLAND_DISABLE = "ext_background_effect_manager_v1"; # Bring back blur in Hyprland
 
             # Set here so apps launched outside a shell (e.g. from Wofi) get them too
             QT_QPA_PLATFORMTHEME = "qt5ct"; # qt6ct also answers to this name
