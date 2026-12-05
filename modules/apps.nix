@@ -1,19 +1,24 @@
-{ pkgs, globals, ... }:
-
+/*nixfmt:disable*/
+{ pkgs, globals, lib, ... }:
+/*nixfmt:enable*/
 let
     # Custom xdg-open wrapper calling handlr
     custom-xdg-open = pkgs.writeShellScriptBin "xdg-open" ''
-        exec ${pkgs.handlr}/bin/handlr open "$@"
+        exec ${lib.getExe pkgs.handlr-regex} open "$@"
     '';
 in
 {
     programs = {
-        kdeconnect.enable = true;
-        obs-studio.enable = true;
+        kdeconnect.enable = true; # Phone integration
+        obs-studio.enable = true; # Screen recording and streaming
         steam.enable = true;
+
+        ## Default graphical packages
+        waybar.enable = true; # Status bar (also starts it with the session)
     };
 
     users.users.${globals.username}.packages = [
+        # Opening files and links
         custom-xdg-open
         pkgs.handlr-regex
 
@@ -22,7 +27,6 @@ in
 		## Default graphical packages
         pkgs.rofi # App Launcher
         pkgs.wofi # App Launcher # currently using this one
-        pkgs.waybar # Status Bar
 
         ## Default Apps
 		pkgs.pcloud        # Cloud Storage service
@@ -40,11 +44,10 @@ in
     	pkgs.onlyoffice-desktopeditors # Office Suite
 
 		/*nixfmt:enable*/
-        pkgs.lutris
-        pkgs.ppsspp
-        pkgs.protonup-qt
-        pkgs.showmethekey
-        pkgs.hypridle # Is launched in Hyprland dotfiles
+        pkgs.lutris # Game launcher
+        pkgs.ppsspp # PSP emulator
+        pkgs.protonup-qt # Proton version manager
+        pkgs.showmethekey # Shows key presses on screen
     ];
 
     environment.sessionVariables.BROWSER = "${globals.browser}";

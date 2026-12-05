@@ -9,7 +9,7 @@
         # Required for GTK/gsettings changes to persist and take effect on Wayland
         enable = true;
 
-        # GTK defaults, read through gsettings (typical on Wayland)
+        # GTK defaults, read through gsettings (user settings override these)
         profiles.user.databases = [
             {
                 settings."org/gnome/desktop/interface" = {
@@ -45,14 +45,14 @@
                 gtk-application-prefer-dark-theme=true
             '';
 
-            # System-wide default Kvantum theme
+            # Default Kvantum theme (a file in ~/.config/Kvantum overrides it)
             "xdg/Kvantum/kvantum.kvconfig".text = ''
                 [General]
                 theme=KvArcDark
             '';
         };
 
-        # Link GSettings schemas and desktop themes globally
+        # Link GSettings schemas, icons and themes into the system profile
         pathsToLink = [
             "/share/gsettings-schemas"
             "/share/icons"
@@ -60,27 +60,31 @@
         ];
 
         sessionVariables = {
+            # GTK
             GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas";
             GDK_WAYLAND_DISABLE = "ext_background_effect_manager_v1"; # Bring back blur in Hyprland
 
-            # Set here so apps launched outside a shell (e.g. from Wofi) get them too
-            QT_QPA_PLATFORMTHEME = "qt5ct"; # qt6ct also answers to this name
-            QT_STYLE_OVERRIDE = "kvantum";
+            # Qt
+            # Set here so apps launched outside a shell (e.g. from Wofi) get it too.
+            QT_QPA_PLATFORMTHEME = "qt6ct"; # qt5ct also answers to this name
 
-            XCURSOR_SIZE = "24";
+            # Cursor
             HYPRCURSOR_SIZE = "24";
-            XCURSOR_THEME = "Adwaita";
             HYPRCURSOR_THEME = "Adwaita";
+            XCURSOR_SIZE = "24";
+            XCURSOR_THEME = "Adwaita";
         };
         systemPackages = [
             /*nixfmt:disable*/
+			# GTK
             pkgs.glib                      # Provides gsettings CLI
             pkgs.gsettings-desktop-schemas # Provides org.gnome.desktop.interface schemas
             pkgs.arc-theme                 # Provides Arc-Dark GTK theme
             pkgs.papirus-icon-theme        # Provides Papirus-Dark icons
             /*nixfmt:enable*/
 
-            # Qt theming: platform theme (qt5ct/qt6ct) and Kvantum style, for Qt 5 and Qt 6
+            # Qt
+			# platform theme (qt5ct/qt6ct) and Kvantum style, for Qt 5 and Qt 6
             pkgs.libsForQt5.qt5ct
             pkgs.qt6Packages.qt6ct
             pkgs.libsForQt5.qtstyleplugin-kvantum

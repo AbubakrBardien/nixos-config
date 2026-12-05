@@ -3,20 +3,21 @@
     programs = {
         hyprland = {
             enable = true;
+            withUWSM = true; # So systemd knows when that session starts
             xwayland.enable = true;
         };
-        hyprlock.enable = true;
+        hyprlock.enable = true; # Screen locker
     };
 
-    services.displayManager.defaultSession = "hyprland";
+    services = {
+        displayManager.defaultSession = "hyprland-uwsm";
+        hypridle.enable = true; # Idle daemon
+    };
 
     # Enable XDG Portals (Required for Hyprland to launch screens/workspaces properly)
     xdg.portal = {
         enable = true;
-        extraPortals = [
-            pkgs.xdg-desktop-portal-gtk
-            pkgs.xdg-desktop-portal-hyprland
-        ];
+        extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     };
 
     # Polkit and its GNOME authentication agent, started on login
@@ -27,7 +28,6 @@
         wants = [ "graphical-session.target" ];
         after = [ "graphical-session.target" ];
         serviceConfig = {
-            Type = "simple";
             ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
             Restart = "on-failure";
             RestartSec = 1;
@@ -36,7 +36,7 @@
     };
 
     environment = {
-        systemPackages = [ pkgs.qt6.qtwayland ];
+        systemPackages = [ pkgs.qt6.qtwayland ]; # Wayland support for Qt 6 apps
         sessionVariables = {
             XDG_CURRENT_DESKTOP = "Hyprland";
             XDG_SESSION_TYPE = "wayland";
