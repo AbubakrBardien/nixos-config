@@ -1,39 +1,75 @@
 # GTK/Qt themes, icons, cursors, fonts, gsettings
 { pkgs, ... }:
 {
-    # Enable Qt module integration
-    qt = {
-        enable = true;
-        platformTheme = "gtk2";
-        style = "gtk2";
-    };
+    qt.enable = true; # Qt integration (plugin search paths)
 
     gtk.iconCache.enable = true; # Automatic update of the desktop icon cache
 
-    # Required for GTK/gsettings changes to persist and take effect on Wayland
-    programs.dconf.enable = true;
+    programs.dconf = {
+        # Required for GTK/gsettings changes to persist and take effect on Wayland
+        enable = true;
 
-    # Link GSettings schemas and desktop themes globally
-    environment.pathsToLink = [
-        "/share/gsettings-schemas"
-        "/share/icons"
-        "/share/themes"
-    ];
+        # GTK defaults, read through gsettings (typical on Wayland)
+        profiles.user.databases = [
+            {
+                settings."org/gnome/desktop/interface" = {
+                    gtk-theme = "Arc-Dark";
+                    icon-theme = "Papirus-Dark";
+                    cursor-theme = "Adwaita";
+                    cursor-size = pkgs.lib.gvariant.mkInt32 24;
+                    font-name = "Inter 11";
+                    color-scheme = "prefer-dark";
+                };
+            }
+        ];
+    };
 
     fonts.packages = [
         pkgs.corefonts # Times New Roman, Arial, Courier New, etc.
         pkgs.inter # GUI Font
         pkgs.nerd-fonts.jetbrains-mono # Terminal Font
+        pkgs.noto-fonts-emoji-blob-bin # Emoji Font
     ];
 
     environment = {
+
+        etc = {
+            # The same GTK defaults for apps that read settings.ini (e.g. under XWayland)
+            "xdg/gtk-3.0/settings.ini".text = ''
+                [Settings]
+                gtk-theme-name=Arc-Dark
+                gtk-icon-theme-name=Papirus-Dark
+                gtk-cursor-theme-name=Adwaita
+                gtk-cursor-theme-size=24
+                gtk-font-name=Inter 11
+                gtk-application-prefer-dark-theme=true
+            '';
+
+            # System-wide default Kvantum theme
+            "xdg/Kvantum/kvantum.kvconfig".text = ''
+                [General]
+                theme=KvArcDark
+            '';
+        };
+
+        # Link GSettings schemas and desktop themes globally
+        pathsToLink = [
+            "/share/gsettings-schemas"
+            "/share/icons"
+            "/share/themes"
+        ];
+
         sessionVariables = {
+            GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas";
+
+            # Set here so apps launched outside a shell (e.g. from Wofi) get them too
+            QT_QPA_PLATFORMTHEME = "qt5ct"; # qt6ct also answers to this name
+            QT_STYLE_OVERRIDE = "kvantum";
+
             XCURSOR_SIZE = "24";
             HYPRCURSOR_SIZE = "24";
             XCURSOR_THEME = "Adwaita";
             HYPRCURSOR_THEME = "Adwaita";
-
-            GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas";
         };
         systemPackages = [
             /*nixfmt:disable*/
@@ -41,12 +77,13 @@
             pkgs.gsettings-desktop-schemas # Provides org.gnome.desktop.interface schemas
             pkgs.arc-theme                 # Provides Arc-Dark GTK theme
             pkgs.papirus-icon-theme        # Provides Papirus-Dark icons
-            pkgs.libsForQt5.qtstyleplugins # GTK style plugin for Qt
             /*nixfmt:enable*/
 
-            pkgs.noto-fonts-emoji-blob-bin
-            pkgs.adapta-gtk-theme
-            pkgs.kdePackages.breeze-gtk
+            # Qt theming: platform theme (qt5ct/qt6ct) and Kvantum style, for Qt 5 and Qt 6
+            pkgs.libsForQt5.qt5ct
+            pkgs.qt6Packages.qt6ct
+            pkgs.libsForQt5.qtstyleplugin-kvantum
+            pkgs.qt6Packages.qtstyleplugin-kvantum
         ];
     };
 }
